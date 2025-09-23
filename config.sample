@@ -1,0 +1,17 @@
+# Smart Logistics Analytics Configuration
+# Copy this to .env for environment-specific settings
+
+# Application Settings
+ENVIRONMENT=development
+DEBUG=True
+
+# AI Settings (Optional)
+# ENABLE_AI_INSIGHTS=True
+# OPENAI_API_KEY=your_openai_api_key_here
+
+# Performance Settings
+CACHE_TTL=3600
+MAX_ROWS_DISPLAY=1000
+
+# UI Settings
+THEME=light
