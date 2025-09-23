@@ -1202,7 +1202,7 @@ I can help you analyze your logistics data and answer questions like:
 • "Explain the top reasons for delivery failures from Warehouse B in August?"
 
 📊 **Performance Comparison:**
-• "Compare delivery failure causes between Delhi and Bangalore last month?"
+• "Compare delivery failure causes between New Delhi and Bengaluru last month?"
 
 🔮 **Predictive Analysis:**
 • "If we onboard Client Y with 20,000 extra monthly orders, what new failure risks should we expect?"
@@ -1278,21 +1278,48 @@ def main():
         # Sample questions
         st.sidebar.subheader("💡 Try asking:")
         sample_questions = [
-            "Why were deliveries delayed in Mumbai in June?",
-            "Why did Saini LLC's orders fail in the past week?",
-            "Compare failure rates between Delhi and Bangalore",
-            "What issues does Warehouse 1 have?",
-            "How should we prepare for festival season?",
-            "What if we add 20,000 monthly orders?"
+            "Why were deliveries delayed in Ahmedabad in July month?",
+            "Why did orders fail for client Luthra PLC ?",
+            "Explain the top reasons for delivery failures linked to Warehouse 25 in August?",
+            "Can you compare delivery failure causes between Ahmedabad and New Delhi in July month?",
+            "Can you compare delivery failure causes for warehouse 5 and 15 for May?",
+            "What are the likely causes of delivery failures during the festival period, and how should we prepare?",
+            "What are the likely causes of delivery failures during the festival period for New Delhi, and how should we prepare?",
+            "If we onboard client Subramanian LLC with ~20,000 extra monthly orders, what new failure risks should we expect and how do we mitigate them?",
         ]
         
-        for question in sample_questions:
-            if st.sidebar.button(f"💬 {question}", key=f"sample_{hash(question)}"):
-                st.session_state.messages.append({"role": "user", "content": question})
-                with st.spinner("🤔 Analyzing..."):
-                    response = chatbot.analyze_query(question)
-                st.session_state.messages.append({"role": "assistant", "content": response})
-                st.rerun()
+        # Initialize sample question tracking
+        if "last_sample_question" not in st.session_state:
+            st.session_state.last_sample_question = None
+        if "sample_question_processed" not in st.session_state:
+            st.session_state.sample_question_processed = False
+        
+        for i, question in enumerate(sample_questions):
+            button_key = f"sample_btn_{i}"
+            if st.sidebar.button(f"💬 {question}", key=button_key):
+                # Check if this is a different question or first time
+                if (st.session_state.last_sample_question != question or 
+                    not st.session_state.sample_question_processed):
+                    
+                    # Update tracking
+                    st.session_state.last_sample_question = question
+                    st.session_state.sample_question_processed = True
+                    
+                    # Add user message
+                    st.session_state.messages.append({"role": "user", "content": question})
+                    
+                    # Process the question
+                    with st.spinner("🤔 Analyzing..."):
+                        response = chatbot.analyze_query(question)
+                    
+                    # Add assistant response
+                    st.session_state.messages.append({"role": "assistant", "content": response})
+                    
+                    # Rerun to show the new messages
+                    st.rerun()
+        
+        # Reset the processed flag when a new manual message is added
+        # This will be handled in the main chat input section
         
     except Exception as e:
         st.sidebar.error(f"Error loading stats: {str(e)}")
@@ -1308,6 +1335,10 @@ def main():
     if prompt := st.chat_input("Ask me about your logistics operations..."):
         print(f"\n🗣️ USER INPUT RECEIVED: '{prompt}'")
         print("=" * 60)
+        
+        # Reset sample question tracking for manual input
+        st.session_state.sample_question_processed = False
+        st.session_state.last_sample_question = None
         
         # Add user message
         st.session_state.messages.append({"role": "user", "content": prompt})
